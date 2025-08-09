@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrice Effort-Impact - Herber Sénégal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c5530 0%, #4a7c59 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .matrix-container {
+            display: flex;
+            min-height: 80vh;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: #f8f9ff;
+            padding: 30px;
+            border-right: 2px solid #e1e5e9;
+        }
+        
+        .sidebar h3 {
+            color: #2c5530;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .task-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #4a7c59;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        .matrix {
+            flex: 1;
+            position: relative;
+            background: white;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        
+        .quadrant {
+            border: 1px solid #e1e5e9;
+            padding: 30px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .quadrant-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+        }
+        
+        .quick-wins {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+        
+        .strategic {
+            background: linear-gradient(135deg, #2196F3, #1976d2);
+        }
+        
+        .fill-ins {
+            background: linear-gradient(135deg, #FF9800, #f57c00);
+        }
+        
+        .thankless {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+        
+        .task-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .q1 .task-card { border-left-color: #4CAF50; }
+        .q2 .task-card { border-left-color: #2196F3; }
+        .q3 .task-card { border-left-color: #FF9800; }
+        .q4 .task-card { border-left-color: #f44336; }
+        
+        .axes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .axis-label {
+            position: absolute;
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 1.3rem;
+            background: rgba(44, 85, 48, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 2px solid #ffffff;
+            text-shadow: none;
+        }
+        
+        .impact-high {
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .impact-low {
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .effort-low {
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            transform-origin: center;
+        }
+        
+        .effort-high {
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+            transform-origin: center;
+        }
+        
+        .legend {
+            background: #f8f9ff;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 12px;
+            border: 2px solid #e1e5e9;
+        }
+        
+        .legend h4 {
+            color: #2c5530;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 1200px) {
+            .matrix-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 2px solid #e1e5e9;
+            }
+            
+            .matrix {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Matrice Impact/Effort</h1>
+            <h2>Babacar NDIAYE - Architecte Logiciel</h1>
+            <p>Plateforme Numérique d'Accompagnement Agricole - Herber Sénégal</p>
+        </div>
+        
+        <div class="matrix-container">
+            <div class="sidebar">
+                <h3>📋 Liste des Tâches</h3>
+                <div class="task-list">
+                    <div class="task-item">Créer les maquettes UX/UI de base</div>
+                    <div class="task-item">Mettre en place l'environnement de développement</div>
+                    <div class="task-item">Formaliser l'architecture technique</div>
+                    <div class="task-item">Développer la collecte mobile offline</div>
+                    <div class="task-item">Créer le module suivi producteurs</div>
+                    <div class="task-item">Intégrer la géolocalisation GPS</div>
+                    <div class="task-item">Développer le tableau de bord basique</div>
+                    <div class="task-item">Mener des interviews agents terrain</div>
+                    <div class="task-item">Créer l'API REST complète</div>
+                    <div class="task-item">Développer le système IA/recommandations</div>
+                    <div class="task-item">Intégrer SMS/WhatsApp notifications</div>
+                    <div class="task-item">Interface multilingue complète</div>
+                    <div class="task-item">Intégrations ERP/BI (Odoo, Power BI)</div>
+                    <div class="task-item">Tests utilisateurs en conditions réelles</div>
+                </div>
+            </div>
+            
+            <div class="matrix">
+                <div class="axes">
+                    <div class="axis-label impact-high">↑ Impact Élevé</div>
+                    <div class="axis-label impact-low">↓ Impact Faible</div>
+                    <div class="axis-label effort-low">← Effort Faible</div>
+                    <div class="axis-label effort-high">→ Effort Élevé</div>
+                </div>
+                
+                <!-- Quadrant 1: Impact Élevé / Effort Faible -->
+                <div class="quadrant q1">
+                    <div class="quadrant-title quick-wins">🚀 Quick Wins - À prioriser</div>
+                    <div class="task-card">Créer les maquettes UX/UI de base pour les formulaires de collecte</div>
+                    <div class="task-card">Mettre en place l'environnement de développement (GitHub, CI/CD)</div>
+                    <div class="task-card">Créer le module suivi producteurs (fiche ménage basique)</div>
+                    <div class="task-card">Mener des interviews avec agents terrain pour valider les besoins</div>
+                </div>
+                
+                <!-- Quadrant 2: Impact Élevé / Effort Élevé -->
+                <div class="quadrant q2">
+                    <div class="quadrant-title strategic">⭐ Stratégique - Planifier soigneusement</div>
+                    <div class="task-card">Développer la collecte mobile avec fonctionnement offline</div>
+                    <div class="task-card">Formaliser l'architecture technique de la plateforme</div>
+                    <div class="task-card">Intégrer la géolocalisation automatique des parcelles</div>
+                    <div class="task-card">Développer le tableau de bord avec indicateurs clés</div>
+                    <div class="task-card">Tests utilisateurs en conditions réelles (zones rurales)</div>
+                </div>
+                
+                <!-- Quadrant 3: Impact Faible / Effort Faible -->
+                <div class="quadrant q3">
+                    <div class="quadrant-title fill-ins">⚡ Fill-ins - Si temps disponible</div>
+                    <div class="task-card">Interface multilingue pour les langues locales</div>
+                    <div class="task-card">Documentation technique basique</div>
+                    <div class="task-card">Amélioration de l'interface utilisateur (cosmétique)</div>
+                </div>
+                
+                <!-- Quadrant 4: Impact Faible / Effort Élevé -->
+                <div class="quadrant q4">
+                    <div class="quadrant-title thankless">❌ Thankless - Éviter/Reporter</div>
+                    <div class="task-card">Créer l'API REST complète avec documentation Swagger</div>
+                    <div class="task-card">Développer le système IA/recommandations avancées</div>
+                    <div class="task-card">Intégrations complexes ERP/BI (Odoo, Power BI)</div>
+                    <div class="task-card">Système de notifications multi-canal (SMS/WhatsApp)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <h4>🎯 Stratégie de priorisation pour le MVP</h4>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #4CAF50, #45a049);"></div>
+                    <span><strong>Quick Wins:</strong> Démarrer immédiatement pour créer de la valeur rapidement</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #2196F3, #1976d2);"></div>
+                    <span><strong>Stratégique:</strong> Cœur du MVP, planifier avec soin et allouer les meilleures ressources</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #FF9800, #f57c00);"></div>
+                    <span><strong>Fill-ins:</strong> À développer si capacité disponible après les priorités</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(135deg, #f44336, #d32f2f);"></div>
+                    <span><strong>Thankless:</strong> Reporter en Phase 2, risque de sur-ingénierie pour le MVP</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
